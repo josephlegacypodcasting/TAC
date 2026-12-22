@@ -26,7 +26,7 @@ export function StartScreen({
 }: {
   mode: GateMode;
   submitting: boolean;
-  onSubmit: (lead: Lead) => void;
+  onSubmit: (lead: Lead, website: string) => void;
   onStart: () => void;
   resumable: Resumable | null;
   resumeIndex: number;

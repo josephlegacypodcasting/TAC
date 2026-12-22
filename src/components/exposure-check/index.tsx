@@ -152,6 +152,7 @@ export function ExposureCheck({
   const [hydrated, setHydrated] = useState(false);
   const [resumable, setResumable] = useState<Resumable | null>(null);
   const pushedHistory = useRef(false);
+  const honeypot = useRef("");
   const readRef = useRef<HTMLDivElement>(null);
 
   const read: Read = useMemo(() => {
@@ -221,6 +222,7 @@ export function ExposureCheck({
           lead: currentLead ?? undefined,
           gateMode: mode,
           utm: readUtm(),
+          website: honeypot.current,
         });
         // Keep the "preparing" state on screen long enough to read.
         const elapsed = Date.now() - started;
@@ -238,11 +240,16 @@ export function ExposureCheck({
   );
 
   const captureLead = useCallback(
-    (next: Lead, current: Answers) => {
+    (next: Lead, current: Answers, website: string) => {
       setLead(next);
-      postJson("/api/lead", { lead: next, answers: current, gateMode: mode, utm: readUtm() }).catch(
-        (err) => console.error("[exposure-check] lead capture failed", err),
-      );
+      honeypot.current = website;
+      postJson("/api/lead", {
+        lead: next,
+        answers: current,
+        gateMode: mode,
+        utm: readUtm(),
+        website,
+      }).catch((err) => console.error("[exposure-check] lead capture failed", err));
     },
     [mode],
   );
@@ -255,17 +262,17 @@ export function ExposureCheck({
     setResumable(null);
   }
 
-  function handleStartLead(next: Lead) {
+  function handleStartLead(next: Lead, website: string) {
     setSubmitting(true);
-    captureLead(next, answers);
+    captureLead(next, answers, website);
     setSubmitting(false);
     if (resumable) resetProgress();
     setPhase("quiz");
   }
 
-  async function handleGateLead(next: Lead) {
+  async function handleGateLead(next: Lead, website: string) {
     setSubmitting(true);
-    captureLead(next, answers);
+    captureLead(next, answers, website);
     setSubmitting(false);
     await runAssessment(answers, next);
   }

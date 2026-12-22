@@ -21,6 +21,18 @@ Copia `.env.example` a `.env.local`:
 | `NEXT_PUBLIC_TAC_CALENDAR_URL` | Página de Calendly embebida en el resultado (por defecto `https://calendly.com/kcleary-tac540/30min`), con nombre y email ya rellenados; el botón de reserva baja hasta ella. `off` la oculta y el botón usa `NEXT_PUBLIC_TAC_CTA_URL` |
 | `NEXT_PUBLIC_TAC_CTA_URL` | Destino del botón de reserva cuando no hay calendario embebido (por defecto, mailto a Kieran Cleary) |
 | `LEAD_WEBHOOK_URL` | Webhook que recibe los leads en JSON (p. ej. el trigger "Inbound Webhook" de un workflow de GoHighLevel). Si está vacío, solo se imprime en la consola del servidor |
+| `RESEND_API_KEY` | Clave de Resend (permiso *Sending access*, dominio `marketbetter.io`) para las notificaciones internas. Solo servidor |
+| `LEAD_EMAIL_TO` | Quién recibe las notificaciones; varios correos separados por comas. Si está vacío no se envía nada |
+| `LEAD_EMAIL_CC` | Copias opcionales |
+| `LEAD_EMAIL_FROM` | Remitente opcional (por defecto `MarketBetter Leads <leads@marketbetter.io>`) |
+
+## Notificaciones internas por correo (Resend)
+
+Además del webhook, el equipo recibe un correo cuando alguien deja sus datos (`start`) y otro cuando termina, con las 10 respuestas, el resultado y el estimado (`complete`). En modo `last` solo se envía el segundo, y en modo `off` ninguno, porque no hay datos de contacto. "Responder" escribe directamente al lead.
+
+- El correo se envía después de responder al visitante: si falla, no afecta al cuestionario ni al webhook.
+- El resultado de cada envío queda en los logs del servidor: `[exposure-check] complete notification: sent` o el motivo del fallo (`missing RESEND_API_KEY`, `resend 403`…).
+- `src/lib/lead-email.ts` es una copia sin cambios de `resender-system/kit/lead-email.ts`; lo propio de esta página está en `src/lib/lead-notification.ts`.
 
 ## Webhook de leads (GoHighLevel)
 
@@ -44,5 +56,6 @@ En Vercel, añade `LEAD_WEBHOOK_URL` en *Settings → Environment Variables*.
 - `src/lib/scoring.ts` — puntos por respuesta, reglas de "trigger"/"floor", banda y estimado ilustrativo (compartido cliente/servidor)
 - `src/lib/assess.ts` — textos de cada hallazgo y fortaleza; arma la respuesta de `/api/assess`
 - `src/lib/leads.ts` — reenvío de leads al webhook
+- `src/lib/lead-notification.ts`, `src/lib/lead-email.ts` — notificación interna por correo
 - `src/app/api/assess`, `src/app/api/lead` — rutas de API
 - `src/components/exposure-check/` — pantalla de inicio, cuestionario, medidor, resultado y flujo principal (guarda el progreso en `localStorage`)

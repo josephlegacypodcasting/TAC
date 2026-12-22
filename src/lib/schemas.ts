@@ -87,11 +87,15 @@ export const assessmentSchema = z.object({
 });
 export type Assessment = z.infer<typeof assessmentSchema>;
 
+/** Hidden field people never see. When a bot fills it, no email is sent. */
+const honeypotSchema = z.string().max(500).optional();
+
 export const assessRequestSchema = z.object({
   answers: answersSchema,
   lead: leadSchema.optional(),
   gateMode: z.enum(["first", "last", "off"]).optional(),
   utm: utmSchema.optional(),
+  website: honeypotSchema,
 });
 
 export const leadRequestSchema = z.object({
@@ -99,4 +103,5 @@ export const leadRequestSchema = z.object({
   answers: answersSchema.optional(),
   gateMode: z.enum(["first", "last", "off"]).optional(),
   utm: utmSchema.optional(),
+  website: honeypotSchema,
 });

@@ -19,7 +19,8 @@ export function LeadForm({
 }: {
   framing: GateFraming;
   submitting: boolean;
-  onSubmit: (lead: Lead) => void;
+  /** `website` is the honeypot: empty unless a bot filled it. */
+  onSubmit: (lead: Lead, website: string) => void;
   onBack?: () => void;
   showIntro?: boolean;
   bare?: boolean;
@@ -29,6 +30,7 @@ export function LeadForm({
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
   const [role, setRole] = useState("");
+  const [website, setWebsite] = useState("");
   const [error, setError] = useState<string | null>(null);
   const copy = GATE_COPY[framing];
 
@@ -37,7 +39,7 @@ export function LeadForm({
     const parsed = leadSchema.safeParse({ firstName, lastName, email, company, role });
     if (parsed.success) {
       setError(null);
-      onSubmit(parsed.data);
+      onSubmit(parsed.data, website);
       return;
     }
     setError(
@@ -144,6 +146,16 @@ export function LeadForm({
             </Select>
           </div>
         </div>
+        <input
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="absolute -left-[9999px] h-px w-px"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+        />
         {error && (
           <p
             id="gate-error"

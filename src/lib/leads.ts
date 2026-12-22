@@ -13,7 +13,7 @@ type LeadEvent = {
   utm?: Record<string, string>;
 };
 
-function answerText(questionId: string, value: Answers[string] | undefined) {
+export function answerText(questionId: string, value: Answers[string] | undefined) {
   if (value === undefined) return "";
   const options = QUESTIONS.find((q) => q.id === questionId)?.options ?? [];
   const values = Array.isArray(value) ? value : [value];
