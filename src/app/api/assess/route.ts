@@ -21,7 +21,7 @@ export async function POST(request: Request) {
 
   if (lead) {
     // Runs after the response, so the visitor never waits on the email.
-    if (!website) after(() => notifyTeam({ event: "complete", lead, answers, assessment, utm }));
+    if (!website) after(() => notifyTeam({ lead, answers, assessment, utm }));
 
     await forwardLead({ event: "assessment", lead, answers, assessment, gateMode, utm }).catch(
       (err) => console.error("[exposure-check] assessment forward failed", err),

@@ -1,6 +1,3 @@
-import { after } from "next/server";
-
-import { notifyTeam } from "@/lib/lead-notification";
 import { forwardLead } from "@/lib/leads";
 import { leadRequestSchema } from "@/lib/schemas";
 
@@ -15,15 +12,9 @@ export async function POST(request: Request) {
   if (!parsed.success)
     return Response.json({ error: "Please check your details." }, { status: 400 });
 
-  const { website, ...data } = parsed.data;
-
-  // In "last" mode the answers are already in and /api/assess follows at once,
-  // so its "complete" email is the only one worth sending.
-  if (!website && data.gateMode !== "last")
-    after(() => notifyTeam({ event: "start", lead: data.lead, utm: data.utm }));
-
+  // CRM only: the team gets a single email, sent by /api/assess with the answers.
   try {
-    await forwardLead({ event: "lead", ...data });
+    await forwardLead({ event: "lead", ...parsed.data });
   } catch (err) {
     console.error("[exposure-check] lead forward failed", err);
     return Response.json({ error: "We could not save your details." }, { status: 502 });

@@ -19,29 +19,28 @@ const UTM_LABELS: Record<string, string> = {
 };
 
 type Notification = {
-  event: "start" | "complete";
   lead: Lead;
-  answers?: Answers;
-  assessment?: Assessment;
+  answers: Answers;
+  assessment: Assessment;
   utm?: Record<string, string>;
 };
 
 /** Translates our data into the readable text that lead-email.ts expects. */
-function buildNotification({ event, lead, answers = {}, assessment, utm = {} }: Notification) {
-  const est = assessment && assessment.band !== "low" ? estimate(answers) : null;
+function buildNotification({ lead, answers, assessment, utm = {} }: Notification) {
+  const est = assessment.band !== "low" ? estimate(answers) : null;
 
   return parseLeadRequest({
-    event,
+    event: "complete",
     lead: {
       name: `${lead.firstName} ${lead.lastName}`,
       email: lead.email,
       company: lead.company,
     },
-    answers:
-      event === "complete"
-        ? QUESTIONS.map((q) => ({ question: q.prompt, answer: answerText(q.id, answers[q.id]) }))
-        : [],
-    result: assessment && {
+    answers: QUESTIONS.map((q) => ({
+      question: q.prompt,
+      answer: answerText(q.id, answers[q.id]),
+    })),
+    result: {
       title: `${bandInfo(assessment.band).name} (${assessment.points} of ${assessment.maxPoints} points)`,
       summary: assessment.explanation,
       sections: [
@@ -65,13 +64,13 @@ function buildNotification({ event, lead, answers = {}, assessment, utm = {} }: 
 }
 
 /**
- * Emails the internal team about a lead. Never throws. The outcome is logged
+ * Emails the internal team about a finished assessment. Never throws. The outcome is logged
  * without contact details: "sent", or the reason it was not.
  */
 export async function notifyTeam(notification: Notification) {
   const request = buildNotification(notification);
   const status = request ? await sendLeadEmail(CONFIG, request) : "invalid email address";
-  const message = `[exposure-check] ${notification.event} notification: ${status}`;
+  const message = `[exposure-check] lead notification: ${status}`;
   if (status === "sent") console.info(message);
   else console.error(message);
 }

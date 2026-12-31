@@ -28,10 +28,10 @@ Copia `.env.example` a `.env.local`:
 
 ## Notificaciones internas por correo (Resend)
 
-Además del webhook, el equipo recibe un correo cuando alguien deja sus datos (`start`) y otro cuando termina, con las 10 respuestas, el resultado y el estimado (`complete`). En modo `last` solo se envía el segundo, y en modo `off` ninguno, porque no hay datos de contacto. "Responder" escribe directamente al lead.
+Además del webhook, el equipo recibe un único correo por lead cuando termina el cuestionario, con sus datos, las 10 respuestas, el resultado y el estimado. Quien deja sus datos y abandona no genera correo, pero sí llega al webhook. En modo `off` no se envía nada, porque no hay datos de contacto. "Responder" escribe directamente al lead.
 
 - El correo se envía después de responder al visitante: si falla, no afecta al cuestionario ni al webhook.
-- El resultado de cada envío queda en los logs del servidor: `[exposure-check] complete notification: sent` o el motivo del fallo (`missing RESEND_API_KEY`, `resend 403`…).
+- El resultado de cada envío queda en los logs del servidor: `[exposure-check] lead notification: sent` o el motivo del fallo (`missing RESEND_API_KEY`, `resend 403`…).
 - `src/lib/lead-email.ts` es una copia sin cambios de `resender-system/kit/lead-email.ts`; lo propio de esta página está en `src/lib/lead-notification.ts`.
 
 ## Webhook de leads (GoHighLevel)
